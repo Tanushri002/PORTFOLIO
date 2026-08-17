@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tanushri Chougale — Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0F1B2E;
+    --bg-panel: #152439;
+    --paper: #EDF0F4;
+    --paper-dim: #B7C1D1;
+    --accent: #E8A33D;
+    --accent2: #4FA8A3;
+    --line: #2A3B58;
+    --muted: #6F80A0;
+    --display: 'Space Grotesk', sans-serif;
+    --body: 'Inter', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+  *{ box-sizing: border-box; margin:0; padding:0; }
+  html{ scroll-behavior: smooth; }
+  body{
+    background: var(--bg);
+    color: var(--paper);
+    font-family: var(--body);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* Trace line running down the page */
+  .trace-wrap{
+    position: fixed;
+    left: 0; top:0; bottom:0;
+    width: 48px;
+    z-index: 5;
+    pointer-events: none;
+    display: none;
+  }
+  @media(min-width: 900px){ .trace-wrap{ display:block; } }
+  .trace-wrap svg{ height: 100%; width: 100%; }
+  .trace-line{
+    fill:none; stroke: var(--line); stroke-width:2;
+  }
+  .trace-progress{
+    fill:none; stroke: var(--accent); stroke-width:2;
+    stroke-dasharray: 3000; stroke-dashoffset: 3000;
+    transition: stroke-dashoffset 0.1s linear;
+  }
+  .trace-node{ fill: var(--bg-panel); stroke: var(--muted); stroke-width:2; }
+  .trace-node.lit{ stroke: var(--accent); fill: var(--accent); }
+
+  nav{
+    position: fixed; top:0; left:0; right:0;
+    display:flex; justify-content: space-between; align-items:center;
+    padding: 20px 40px 20px 64px;
+    z-index: 20;
+    background: linear-gradient(to bottom, rgba(15,27,46,0.95), transparent);
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+  nav .logo{ color: var(--accent); letter-spacing: 0.5px; }
+  nav ul{ list-style:none; display:flex; gap: 28px; }
+  nav a{ color: var(--paper-dim); text-decoration:none; transition: color 0.2s; }
+  nav a:hover{ color: var(--accent); }
+
+  section{
+    padding: 140px 64px 100px;
+    max-width: 980px;
+    margin: 0 auto;
+    position: relative;
+  }
+  section:first-of-type{ padding-top: 180px; }
+
+  .module-label{
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent2);
+    letter-spacing: 2px;
+    margin-bottom: 18px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .module-label::before{
+    content:''; width: 6px; height: 6px; background: var(--accent2); border-radius: 50%;
+  }
+
+  h1{
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    line-height: 1.08;
+    color: var(--paper);
+    max-width: 14ch;
+  }
+  h1 .accent{ color: var(--accent); }
+
+  .hero-sub{
+    margin-top: 22px;
+    font-size: 1.1rem;
+    color: var(--paper-dim);
+    max-width: 46ch;
+  }
+  .hero-meta{
+    margin-top: 30px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .cta-row{ display:flex; gap: 16px; margin-top: 40px; flex-wrap: wrap; }
+  .btn{
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 12px 22px;
+    border-radius: 3px;
+    text-decoration: none;
+    border: 1px solid var(--line);
+    color: var(--paper);
+    transition: all 0.2s;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn.primary{ background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+  .btn.primary:hover{ background: #f3b357; }
+  .btn.ghost:hover{ border-color: var(--accent2); color: var(--accent2); }
+
+  h2.section-title{
+    font-family: var(--display);
+    font-size: 1.9rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: var(--paper);
+  }
+
+  p.body-text{ color: var(--paper-dim); max-width: 62ch; font-size: 1rem; }
+
+  /* skills */
+  .stack-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+    gap: 24px;
+    margin-top: 30px;
+  }
+  .stack-group{
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 22px;
+  }
+  .stack-group h3{
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+  .tag-row{ display:flex; flex-wrap:wrap; gap:8px; }
+  .tag{
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 5px 10px;
+    background: rgba(232,163,61,0.08);
+    border: 1px solid rgba(232,163,61,0.3);
+    color: var(--accent);
+    border-radius: 3px;
+  }
+
+  /* projects */
+  .project-card{
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 30px;
+    margin-bottom: 22px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .project-card:hover{ border-color: var(--accent2); transform: translateX(4px); }
+  .project-head{ display:flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .project-head h3{ font-family: var(--display); font-size: 1.3rem; color: var(--paper); }
+  .project-head span{ font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .project-card p{ margin-top: 10px; color: var(--paper-dim); font-size: 0.95rem; }
+  .project-links{ margin-top: 16px; display:flex; gap: 18px; }
+  .project-links a{ font-family: var(--mono); font-size: 12px; color: var(--accent2); text-decoration:none; }
+  .project-links a:hover{ text-decoration: underline; }
+
+  /* contact */
+  .contact-grid{
+    display:flex; flex-wrap: wrap; gap: 16px; margin-top: 30px;
+  }
+  .contact-grid a{
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--paper);
+    border: 1px solid var(--line);
+    padding: 12px 20px;
+    border-radius: 4px;
+    text-decoration: none;
+  }
+  .contact-grid a:hover{ border-color: var(--accent); color: var(--accent); }
+
+  footer{
+    text-align:center;
+    padding: 40px 20px 60px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  @media(max-width: 900px){
+    nav{ padding: 16px 24px; }
+    section{ padding: 110px 24px 70px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="trace-wrap">
+  <svg viewBox="0 0 48 3000" preserveAspectRatio="none">
+    <path id="traceBg" class="trace-line" d="M24,0 L24,3000"/>
+    <path id="traceFg" class="trace-progress" d="M24,0 L24,3000"/>
+    <circle class="trace-node" data-y="180" cx="24" cy="180" r="6"/>
+    <circle class="trace-node" data-y="700" cx="24" cy="700" r="6"/>
+    <circle class="trace-node" data-y="1300" cx="24" cy="1300" r="6"/>
+    <circle class="trace-node" data-y="1950" cx="24" cy="1950" r="6"/>
+    <circle class="trace-node" data-y="2600" cx="24" cy="2600" r="6"/>
+  </svg>
+</div>
+
+<nav>
+  <div class="logo">TANUSHRI_CHOUGALE.PORTFOLIO</div>
+  <ul>
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Builds</a></li>
+    <li><a href="#contact">Connect</a></li>
+  </ul>
+</nav>
+
+<section id="hero">
+  <div class="module-label">MODULE_00 // INIT</div>
+  <h1>Turning coursework<br>into <span class="accent">systems that run.</span></h1>
+  <p class="hero-sub">Final year B.Tech (CSE) student with hands on experience in full stack web development and cloud deployment (AWS, Azure). Passionate about cyber security, cloud computing, and building innovative solutions across the software lifecycle</p>
+  <p class="hero-meta">B.Tech CSE · PES University · Class of 2027</p>
+  <div class="cta-row">
+    <a href="#projects" class="btn primary">View builds →</a>
+    <a href="resume (3).pdf" class="btn ghost">↓ Download resume</a>
+  </div>
+</section>
+
+<section id="about">
+  <div class="module-label">MODULE_01 // PROFILE</div>
+  <h2 class="section-title">About</h2>
+  <p class="body-text">
+    I'm a B.Tech Computer Science student at PES University, Bengaluru (Class of 2027), with hands-on experience across both engineering and client-facing roles. As a Cloud Computing Intern at Eyesec Cyber Security Solutions, I built full-stack web applications using the MERN stack and deployed them on AWS and Azure, while learning secure coding practices through the full SDLC. I later worked as a Customer Relations Officer Intern, managing support workflows for enterprise clients like Flipkart and Croma — an experience that sharpened how I think about the user side of the systems I build. Ranked 813th in Karnataka's DCET and 6th in my SSLC boards.
+  </p>
+  <p class="body-text" style="margin-top:14px;">
+    Currently looking for a Software Engineering internship where I can work on real infrastructure problems, not just ship UI.
+  </p>
+</section>
+
+<section id="skills">
+  <div class="module-label">MODULE_02 // STACK</div>
+  <h2 class="section-title">Skills</h2>
+  <div class="stack-grid">
+    <div class="stack-group">
+      <h3>Languages</h3>
+      <div class="tag-row">
+        <span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">Javascript</span><span class="tag">Python</span><span class="tag">C</span><span class="tag">Java</span>
+      </div>
+    </div>
+    <div class="stack-group">
+      <h3>Frameworks & Tools</h3>
+      <div class="tag-row">
+        <span class="tag">ReactJS</span><span class="tag">Node.js</span><span class="tag">Bootstrap</span><span class="tag">Git</span><span class="tag">GitHub</span><span class="tag">VS Code</span>
+      </div>
+    </div>
+    <div class="stack-group">
+      <h3>Core CS</h3>
+      <div class="tag-row">
+        <span class="tag">OOP</span><span class="tag">DSA</span><span class="tag">Cloud Development</span><span class="tag">Machine Learning</span><span class="tag">IoT Integration</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="module-label">MODULE_03 // BUILDS</div>
+  <h2 class="section-title">Projects</h2>
+
+  <div class="project-card">
+    <div class="project-head">
+      <h3>CloudBox–CloudStorageApp</h3>
+      <span> HTML· TailwingCSS · Javascript · Node.js</span>
+    </div>
+    <p> BuiltasecurefilestorageplatformwithReact, Node.js(nativeHTTP,noframework),
+and Supabase for auth, database, and storage. Implemented JWT-based authentication and Postgres Row Level
+Security to ensure users can only access their own files, with signed URLs for safe downloads. Containerized both
+services with Docker and deployed them independently on Render.</p>
+    <div class="project-links">
+      <!-- <a href="#">View code →</a> -->
+      <a href="#">Live demo →</a>
+    </div>
+  </div>
+
+  <div class="project-card">
+    <div class="project-head">
+      <h3>Aerashare - File Sharing Web App</h3>
+      <span>HTML · BOOTSTRAP · JS · Node.js</span>
+    </div>
+    <p>Developed a full-stack file-sharing web application that enables users to upload and share files through a simple web interface.</p>
+    <div class="project-links">
+      <a href="https://aerashare-webapp.onrender.com">Live demo →</a>
+    </div>
+  </div>
+
+  <div class="project-card">
+    <div class="project-head">
+      <h3>Modern English School, Nipani - School Website</h3>
+      <span>HTML · CSS · Javscript</span>
+    </div>
+    <p>Designed and developed my first website for Modern English School, Nipani, creating a simple and responsive online introduction to the school. Built using HTML, CSS, and JavaScript, with a focus on presenting the school's information, activities, and overall identity in a clean and user-friendly format.</p>
+    <div class="project-links">
+      <!-- <a href="#">View code →</a> -->
+      <a href="https://modernenglishschoolanipani.netlify.app">Live demo →</a>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="module-label">MODULE_04 // CONNECT</div>
+  <h2 class="section-title">Get in touch</h2>
+  <p class="body-text">Open to internship opportunities and interesting conversations about systems.</p>
+  <div class="contact-grid">
+    <a href="tanushrichougale@gmail.com">✉ tanushrichougale@gmail.com</a>
+    <a href="https://github.com/Tanushri002">GitHub ↗</a>
+    <a href="linkedin.com/in/tanushri-chougale-610a0a346">LinkedIn ↗</a>
+    <a href="resume (3).pdf">Resume (PDF) ↓</a>
+  </div>
+</section>
+
+<footer>BUILT & DEPLOYED BY TANUSHRI CHOUGALE · 2026</footer>
+
+<script>
+  // Animate the trace line fill based on scroll progress, and light up nodes as they're passed
+  const fg = document.getElementById('traceFg');
+  const nodes = document.querySelectorAll('.trace-node');
+  const svgHeight = 3000;
+
+  function updateTrace(){
+    const scrollTop = window.scrollY;
+    const docHeight = document.body.scrollHeight - window.innerHeight;
+    const progress = Math.min(scrollTop / docHeight, 1);
+    const offset = 3000 - (3000 * progress);
+    fg.style.strokeDashoffset = offset;
+
+    const currentY = progress * svgHeight;
+    nodes.forEach(n => {
+      const y = parseFloat(n.dataset.y);
+      if(currentY >= y) n.classList.add('lit');
+      else n.classList.remove('lit');
+    });
+  }
+  window.addEventListener('scroll', updateTrace);
+  updateTrace();
+</script>
+
+</body>
+</html>
